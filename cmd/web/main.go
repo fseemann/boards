@@ -1,13 +1,60 @@
 package main
 
 import (
+	"context"
 	"fmt"
+	"log"
 	"net/http"
+	"os"
+
+	"github.com/fseemann/boards/internal"
+	"github.com/fseemann/boards/internal/postgres"
+	"github.com/fseemann/boards/internal/rest"
+	"github.com/jackc/pgx/v5"
 )
 
 func main() {
+	// Database connection
+	conn, err := pgx.Connect(context.Background(), os.Getenv("DATABASE_URL"))
+	if err != nil {
+		log.Fatal("Failed to connect to database:", err)
+	}
+	defer conn.Close(context.Background())
+
+	// Initialize repository, service, and handler
+	boardRepo := postgres.NewPostgresBoardRepository()
+	boardService := internal.NewBoardService(boardRepo)
+	boardHandler := rest.NewBoardHandler(boardService)
+
+	// Middleware to handle database transactions
+	withTx := func(handler http.HandlerFunc) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			tx, err := conn.Begin(r.Context())
+			if err != nil {
+				http.Error(w, "Database error", http.StatusInternalServerError)
+				return
+			}
+
+			ctx := postgres.WithTx(r.Context(), tx)
+			r = r.WithContext(ctx)
+
+			handler(w, r)
+
+			if err := tx.Commit(r.Context()); err != nil {
+				tx.Rollback(r.Context())
+				http.Error(w, "Database error", http.StatusInternalServerError)
+				return
+			}
+		}
+	}
+
+	// Routes
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, "Hello World!")
 	})
-	http.ListenAndServe(":8080", nil)
+
+	http.HandleFunc("/api/boards", withTx(boardHandler.CreateBoard))
+
+	log.Println("Server starting on :8080")
+	log.Fatal(http.ListenAndServe(":8080", nil))
 }
