@@ -19,15 +19,6 @@ func NewPostgresBoardRepository() *PostgresBoardRepository {
 	return &PostgresBoardRepository{}
 }
 
-func WithTx(ctx context.Context, tx pgx.Tx) context.Context {
-	return context.WithValue(ctx, "tx", tx)
-}
-
-func GetTx(ctx context.Context) pgx.Tx {
-	tx, _ := ctx.Value("tx").(pgx.Tx)
-	return tx
-}
-
 func (r *PostgresBoardRepository) Save(ctx context.Context, board *domain.Board) error {
 	tx := GetTx(ctx)
 	if tx == nil {
