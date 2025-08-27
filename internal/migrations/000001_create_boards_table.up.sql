@@ -1,4 +1,3 @@
--- init.sql
 CREATE TABLE IF NOT EXISTS boards (
     id UUID PRIMARY KEY,
     name TEXT NOT NULL UNIQUE,

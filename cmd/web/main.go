@@ -8,18 +8,30 @@ import (
 	"os"
 
 	"github.com/fseemann/boards/internal"
+	"github.com/fseemann/boards/internal/migrations"
 	"github.com/fseemann/boards/internal/postgres"
 	"github.com/fseemann/boards/internal/rest"
 	"github.com/jackc/pgx/v5"
 )
 
 func main() {
-	// Database connection
-	conn, err := pgx.Connect(context.Background(), os.Getenv("DATABASE_URL"))
+	databaseURL := os.Getenv("DATABASE_URL")
+	if databaseURL == "" {
+		log.Fatal("DATABASE_URL environment variable is required")
+	}
+
+	// Database connection using pgx
+	conn, err := pgx.Connect(context.Background(), databaseURL)
 	if err != nil {
 		log.Fatal("Failed to connect to database:", err)
 	}
 	defer conn.Close(context.Background())
+
+	// Run migrations using pgx connection
+	if err := migrations.RunMigrations(conn); err != nil {
+		log.Fatal("Failed to run migrations:", err)
+	}
+	log.Println("Migrations completed successfully")
 
 	// Initialize repository, service, and handler
 	boardRepo := postgres.NewPostgresBoardRepository()
