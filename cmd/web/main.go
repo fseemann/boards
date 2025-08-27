@@ -65,7 +65,10 @@ func main() {
 		fmt.Fprintf(w, "Hello World!")
 	})
 
-	http.HandleFunc("/api/boards", withTx(boardHandler.CreateBoard))
+	http.HandleFunc("POST /api/boards", withTx(boardHandler.CreateBoard))
+	http.HandleFunc("GET /api/boards", withTx(boardHandler.ListBoards))
+	http.HandleFunc("GET /api/boards/count", withTx(boardHandler.CountBoards))
+	http.HandleFunc("GET /api/boards/{id}", withTx(boardHandler.GetBoard))
 
 	log.Println("Server starting on :8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
