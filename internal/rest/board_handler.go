@@ -3,6 +3,7 @@ package rest
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/fseemann/boards/internal"
@@ -69,4 +70,40 @@ func (h *BoardHandler) CreateBoard(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(response)
+}
+func ParseInt(value string, defaultValue int) int {
+	parsed, err := strconv.Atoi(value)
+	if err != nil {
+		return defaultValue
+	}
+	return parsed
+}
+
+func (h *BoardHandler) ListBoards(w http.ResponseWriter, r *http.Request) {
+	page := domain.Page{
+		Limit:  ParseInt(r.URL.Query().Get("limit"), 100),
+		Offset: ParseInt(r.URL.Query().Get("offset"), 0),
+	}
+
+	boards, err := h.boardService.ListBoards(r.Context(), &page)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(boards)
+}
+
+func (h *BoardHandler) CountBoards(w http.ResponseWriter, r *http.Request) {
+	count, err := h.boardService.CountBoards(r.Context())
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(count)
 }

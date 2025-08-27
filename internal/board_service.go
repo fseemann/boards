@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/fseemann/boards/internal/domain"
+	"github.com/google/uuid"
 )
 
 var (
@@ -36,4 +37,16 @@ func (s *BoardService) CreateBoard(ctx context.Context, name string) (*domain.Bo
 	}
 
 	return board, nil
+}
+
+func (s *BoardService) ListBoards(ctx context.Context, page *domain.Page) ([]*domain.Board, error) {
+	return s.repository.List(ctx, page)
+}
+
+func (s *BoardService) CountBoards(ctx context.Context) (int, error) {
+	return s.repository.Count(ctx)
+}
+
+func (s *BoardService) GetBoard(ctx context.Context, id uuid.UUID) (*domain.Board, error) {
+	return s.repository.Get(ctx, id)
 }
