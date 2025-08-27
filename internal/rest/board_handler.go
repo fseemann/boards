@@ -8,6 +8,7 @@ import (
 
 	"github.com/fseemann/boards/internal"
 	"github.com/fseemann/boards/internal/domain"
+	"github.com/google/uuid"
 )
 
 type BoardHandler struct {
@@ -106,4 +107,22 @@ func (h *BoardHandler) CountBoards(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(count)
+}
+
+func (h *BoardHandler) GetBoard(w http.ResponseWriter, r *http.Request) {
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	board, err := h.boardService.GetBoard(r.Context(), id)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusNotFound)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(board)
 }
