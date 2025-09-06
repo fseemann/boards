@@ -18,7 +18,6 @@ type Post struct {
 	BoardId   uuid.UUID
 	Title     string
 	Body      string
-	Upvotes   int
 	CreatedAt time.Time
 }
 
@@ -40,7 +39,6 @@ func NewPost(boardId uuid.UUID, title, body string) (*Post, error) {
 		BoardId:   boardId,
 		Title:     title,
 		Body:      body,
-		Upvotes:   0,
 		CreatedAt: time.Now(),
 	}, nil
 }

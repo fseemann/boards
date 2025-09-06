@@ -61,3 +61,10 @@ func (s *PostService) UpvotePost(ctx context.Context, userId uuid.UUID, postId u
 	}
 	return event, nil
 }
+
+func (s *PostService) RemoveUpvote(ctx context.Context, userId uuid.UUID, postId uuid.UUID) error {
+	if err := s.eventRepository.Delete(ctx, userId, postId); err != nil {
+		return err
+	}
+	return nil
+}

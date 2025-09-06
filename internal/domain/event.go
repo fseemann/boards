@@ -21,7 +21,9 @@ type Event interface {
 }
 
 type EventRepository interface {
-	Save(context context.Context, event *Event) error
+	Save(context context.Context, event Event) error
+	Get(context context.Context, id uuid.UUID) (Event, error)
+	Delete(context context.Context, userId uuid.UUID, id uuid.UUID) error
 	List(context context.Context, userId uuid.UUID, page *Page) ([]*Event, error)
 	Count(context context.Context, userId uuid.UUID) (int, error)
 }
