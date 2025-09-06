@@ -12,19 +12,12 @@ type UpvoteEvent struct {
 	PostId uuid.UUID
 }
 
-func (e *UpvoteEvent) GetUserId() uuid.UUID {
-	return e.UserId
-}
-
-type Event interface {
-	GetUserId() uuid.UUID
-}
-
-type EventRepository interface {
-	Save(context context.Context, event Event) error
-	Get(context context.Context, id uuid.UUID) (Event, error)
+type UpvoteEventRepository interface {
+	Save(context context.Context, event *UpvoteEvent) error
+	Get(context context.Context, id uuid.UUID) (*UpvoteEvent, error)
 	Delete(context context.Context, userId uuid.UUID, id uuid.UUID) error
-	List(context context.Context, userId uuid.UUID, page *Page) ([]*Event, error)
+	List(context context.Context, userId uuid.UUID, page *Page) ([]*UpvoteEvent, error)
+	ListByIds(context context.Context, userId uuid.UUID, ids ...uuid.UUID) ([]*UpvoteEvent, error)
 	Count(context context.Context, userId uuid.UUID) (int, error)
 }
 

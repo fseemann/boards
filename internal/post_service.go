@@ -13,16 +13,16 @@ var (
 )
 
 type PostService struct {
-	boardRepository domain.BoardRepository
-	postRepository  domain.PostRepository
-	eventRepository domain.EventRepository
+	boardRepository       domain.BoardRepository
+	postRepository        domain.PostRepository
+	upvoteEventRepository domain.UpvoteEventRepository
 }
 
-func NewPostService(boardRepository domain.BoardRepository, postRepository domain.PostRepository, eventRepository domain.EventRepository) *PostService {
+func NewPostService(boardRepository domain.BoardRepository, postRepository domain.PostRepository, eventRepository domain.UpvoteEventRepository) *PostService {
 	return &PostService{
-		boardRepository: boardRepository,
-		postRepository:  postRepository,
-		eventRepository: eventRepository,
+		boardRepository:       boardRepository,
+		postRepository:        postRepository,
+		upvoteEventRepository: eventRepository,
 	}
 }
 func (s *PostService) CreatePost(ctx context.Context, boardId uuid.UUID, title string, content string) (*domain.Post, error) {
@@ -56,15 +56,23 @@ func (s *PostService) GetPost(ctx context.Context, boardId uuid.UUID, id uuid.UU
 
 func (s *PostService) UpvotePost(ctx context.Context, userId uuid.UUID, postId uuid.UUID) (*domain.UpvoteEvent, error) {
 	event := domain.NewUpvoteEvent(userId, postId)
-	if err := s.eventRepository.Save(ctx, event); err != nil {
+	if err := s.upvoteEventRepository.Save(ctx, event); err != nil {
 		return nil, err
 	}
 	return event, nil
 }
 
 func (s *PostService) RemoveUpvote(ctx context.Context, userId uuid.UUID, postId uuid.UUID) error {
-	if err := s.eventRepository.Delete(ctx, userId, postId); err != nil {
+	if err := s.upvoteEventRepository.Delete(ctx, userId, postId); err != nil {
 		return err
 	}
 	return nil
+}
+
+func (s *PostService) GetUpvotes(ctx context.Context, userId uuid.UUID, postId ...uuid.UUID) ([]*domain.UpvoteEvent, error) {
+	events, err := s.upvoteEventRepository.ListByIds(ctx, userId, postId...)
+	if err != nil {
+		return nil, err
+	}
+	return events, nil
 }
